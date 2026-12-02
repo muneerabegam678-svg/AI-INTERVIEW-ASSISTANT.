@@ -30,6 +30,6 @@ if st.button("Generate response"):
 )
 
 output = response.choice[0].message.content
-st.write( output )
+st.write(output)
 
 
