@@ -29,7 +29,7 @@ if st.button("Generate response"):
      max_tokens=1000
 )
 
-output = response.choice[0].message.content
-st.write(output)
+    output = response.choice[0].message.content
+    st.write(output)
 
 
