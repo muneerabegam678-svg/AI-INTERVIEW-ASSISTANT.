@@ -3,20 +3,14 @@ import streamlit as st
 from groq import Groq
 from openai import OpenAI
 
-# ==========================================
-# 1. PAGE CONFIGURATION
-# ==========================================
 
 st.set_page_config(
-    page_title="AI INTERVIEW ASSIST",
-    page_icon="💛",
+    page_title="AI INTERVIEW ASSISTANT",
+    page_icon="💗",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# ==========================================
-# 2. CUSTOM CSS
-# ==========================================
 
 st.markdown("""
 <style>
@@ -42,13 +36,10 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ==========================================
-# 3. SIDEBAR
-# ==========================================
 
-st.sidebar.title("💛 AI INTERVIEW ASSIST")
+st.sidebar.title(" AI INTERVIEW ASSISTANT")
 
-# TAB 1 - YOUR PROFILE
+
 
 with st.sidebar.expander("👤 Your Profile", expanded=False):
 
@@ -77,7 +68,6 @@ with st.sidebar.expander("👤 Your Profile", expanded=False):
         placeholder="Introduce yourself..."
     )
 
-# TAB 2 - PROJECT DESCRIPTION
 
 with st.sidebar.expander(
     "📋 Project_Description",
@@ -94,9 +84,7 @@ with st.sidebar.expander(
         placeholder="Explain your project, technologies and working..."
     )
 
-# ==========================================
-# 4. AI MODEL RADIO BUTTON
-# ==========================================
+
 
 st.sidebar.divider()
 
@@ -112,12 +100,10 @@ model_choice = st.sidebar.radio(
     label_visibility="collapsed"
 )
 
-# ==========================================
-# 5. MAIN PAGE TITLE
-# ==========================================
+
 
 st.markdown(
-    '<div class="main-title">AI INTERVIEW ASSIST 💛</div>',
+    '<div class="main-title">AI INTERVIEW ASSISTANT</div>',
     unsafe_allow_html=True
 )
 
@@ -126,9 +112,6 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# ==========================================
-# 6. JOB ROLE DROPDOWN
-# ==========================================
 
 role = st.selectbox(
     "JOB_ROLE 😎",
@@ -144,9 +127,7 @@ role = st.selectbox(
     ]
 )
 
-# ==========================================
-# 7. DIFFICULTY DROPDOWN
-# ==========================================
+
 
 difficulty = st.selectbox(
     "Level 🧑‍💻",
@@ -157,9 +138,6 @@ difficulty = st.selectbox(
     ]
 )
 
-# ==========================================
-# 8. API CONNECTION
-# ==========================================
 
 def generate_response(prompt, selected_model):
 
@@ -221,9 +199,6 @@ def generate_response(prompt, selected_model):
     return response.choices[0].message.content
 
 
-# ==========================================
-# 9. GENERATE RESPONSE BUTTON
-# ==========================================
 
 if st.button("Generate response"):
 
@@ -237,7 +212,7 @@ if st.button("Generate response"):
 
     else:
 
-        # Include difficulty and role in prompt
+       
 
         prompt = f"""
         Generate 5 technical interview questions
@@ -279,8 +254,7 @@ if st.button("Generate response"):
 
         try:
 
-            # LOADING SPINNER
-
+          
             with st.spinner(
                 "🤖 Generating your interview questions..."
             ):
@@ -290,7 +264,7 @@ if st.button("Generate response"):
                     model_choice
                 )
 
-            # DISPLAY OUTPUT
+          
 
             st.success("Response generated successfully!")
 
@@ -309,9 +283,6 @@ if st.button("Generate response"):
 
             st.error(f"Error: {e}")
 
-# ==========================================
-# 10. FOOTER
-# ==========================================
 
 st.divider()
 
