@@ -9,7 +9,7 @@ from google.genai import types
 
 st.set_page_config(
     page_title="AI INTERVIEW ASSISTANT",
-    page_icon="💛",
+    page_icon="🌊",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -92,7 +92,7 @@ model_ids = {
 
 st.markdown(
     '<div class="main-title">'
-    'AI INTERVIEW ASSISTANT 💛</div>',
+    'AI INTERVIEW ASSISTANT 🌊</div>',
     unsafe_allow_html=True
 )
 
