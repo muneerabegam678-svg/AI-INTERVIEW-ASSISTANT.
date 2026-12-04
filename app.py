@@ -1,13 +1,13 @@
 
-
 import streamlit as st
-import streamlit.components.v1 as components
+import textwrap
 from openai import OpenAI
 from google import genai
 
-# ==========================================
-# PAGE CONFIG
-# ==========================================
+# ============================================
+# 1. PAGE CONFIGURATION
+# ============================================
+
 st.set_page_config(
     page_title="AI Interview Assistant",
     page_icon="🦋",
@@ -15,40 +15,39 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ==========================================
-# MAGICAL CSS DESIGN
-# ==========================================
-st.markdown("""
+# ============================================
+# 2. MAGICAL CSS
+# ============================================
+
+CSS = """
 <style>
 
-/* MAIN BACKGROUND */
 .stApp {
     background:
-        radial-gradient(ellipse at 10% 10%, #352052 0%, transparent 35%),
-        radial-gradient(ellipse at 90% 85%, #123b50 0%, transparent 35%),
+        radial-gradient(ellipse at 10% 10%, #34204f 0%, transparent 35%),
+        radial-gradient(ellipse at 90% 80%, #123c50 0%, transparent 38%),
         #0b0b19;
     color: #ffffff;
 }
 
-/* SIDEBAR */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #1b1530, #101c2c);
-    border-right: 1px solid #66518d;
+    background: linear-gradient(180deg, #1c1630, #101d2c);
+    border-right: 1px solid #65518c;
 }
 
-/* MAIN CONTENT */
 .block-container {
     max-width: 1200px;
     padding-top: 2rem;
     padding-bottom: 3rem;
 }
 
-/* HERO */
+/* HERO SECTION */
+
 .hero {
     position: relative;
     overflow: hidden;
     text-align: center;
-    padding: 42px 20px;
+    padding: 40px 20px;
     border-radius: 25px;
     border: 1px solid #8063ad;
     background: linear-gradient(
@@ -57,8 +56,19 @@ st.markdown("""
         rgba(21, 100, 119, .25),
         rgba(116, 54, 105, .30)
     );
-    box-shadow: 0 0 35px rgba(149, 105, 220, .15);
+    box-shadow: 0 0 35px rgba(149, 105, 220, .18);
     margin-bottom: 25px;
+}
+
+.magic-trigger {
+    display: block;
+    cursor: pointer;
+    list-style: none;
+    outline: none;
+}
+
+.magic-trigger::-webkit-details-marker {
+    display: none;
 }
 
 .hero-title {
@@ -66,7 +76,11 @@ st.markdown("""
     font-weight: 950;
     letter-spacing: 2px;
     background: linear-gradient(
-        90deg, #f2d2ff, #8ff6ed, #f6b9df, #f2d2ff
+        90deg,
+        #f2d2ff,
+        #8ff6ed,
+        #f6b9df,
+        #f2d2ff
     );
     background-size: 250% auto;
     color: transparent;
@@ -76,7 +90,9 @@ st.markdown("""
 }
 
 @keyframes titleGlow {
-    to { background-position: 250% center; }
+    to {
+        background-position: 250% center;
+    }
 }
 
 .creator {
@@ -94,23 +110,13 @@ st.markdown("""
     margin-top: 12px;
 }
 
-/* BUTTERFLY INTRO */
-.magic-trigger {
-    display: block;
-    cursor: pointer;
-    list-style: none;
-    outline: none;
-}
-
-.magic-trigger::-webkit-details-marker {
-    display: none;
-}
-
 .magic-hint {
     color: #c9b6ed;
     font-size: 12px;
-    margin-top: 12px;
+    margin-top: 15px;
 }
+
+/* BUTTERFLY ANIMATION */
 
 .magic-stage {
     position: relative;
@@ -127,26 +133,51 @@ st.markdown("""
 }
 
 .hero details[open] .magic-stage {
-    height: 135px;
+    height: 145px;
 }
 
 .hero details[open] .magic-stage span {
     animation: flyButterfly 3s ease-out forwards;
 }
 
-.magic-stage span:nth-child(1) { left: 8%; }
-.magic-stage span:nth-child(2) { left: 24%; animation-delay: .2s !important; }
-.magic-stage span:nth-child(3) { left: 43%; animation-delay: .4s !important; }
-.magic-stage span:nth-child(4) { left: 62%; animation-delay: .1s !important; }
-.magic-stage span:nth-child(5) { left: 82%; animation-delay: .3s !important; }
+.magic-stage span:nth-child(1) {
+    left: 8%;
+}
+
+.magic-stage span:nth-child(2) {
+    left: 24%;
+    animation-delay: .2s !important;
+}
+
+.magic-stage span:nth-child(3) {
+    left: 43%;
+    animation-delay: .4s !important;
+}
+
+.magic-stage span:nth-child(4) {
+    left: 62%;
+    animation-delay: .1s !important;
+}
+
+.magic-stage span:nth-child(5) {
+    left: 82%;
+    animation-delay: .3s !important;
+}
 
 @keyframes flyButterfly {
     0% {
         transform: translateY(0) rotate(0deg) scale(.5);
         opacity: 0;
     }
-    20% { opacity: 1; }
-    50% { transform: translateY(-75px) rotate(25deg) scale(1.2); }
+
+    20% {
+        opacity: 1;
+    }
+
+    50% {
+        transform: translateY(-75px) rotate(25deg) scale(1.2);
+    }
+
     100% {
         transform: translateY(-145px) rotate(-25deg) scale(.8);
         opacity: 0;
@@ -154,6 +185,7 @@ st.markdown("""
 }
 
 /* SECTION HEADINGS */
+
 .section-heading {
     color: #b9f5ed;
     font-size: 21px;
@@ -161,7 +193,8 @@ st.markdown("""
     margin: 22px 0 12px;
 }
 
-/* BUTTONS */
+/* BUTTON */
+
 .stButton > button {
     min-height: 52px;
     border-radius: 15px;
@@ -170,7 +203,6 @@ st.markdown("""
     color: white;
     font-weight: 850;
     font-size: 16px;
-    box-shadow: 0 0 15px rgba(130, 90, 200, .2);
     transition: all .3s ease;
 }
 
@@ -182,6 +214,7 @@ st.markdown("""
 }
 
 /* EXPANDERS */
+
 [data-testid="stExpander"] {
     border: 1px solid #665584;
     border-radius: 15px;
@@ -189,6 +222,7 @@ st.markdown("""
 }
 
 /* INPUTS */
+
 .stTextInput input,
 .stTextArea textarea {
     background: #1c2036;
@@ -197,6 +231,7 @@ st.markdown("""
 }
 
 /* AI CARDS */
+
 .ai-card {
     padding: 22px;
     border: 1px solid #66578c;
@@ -226,6 +261,7 @@ st.markdown("""
 }
 
 /* FOOTER */
+
 .footer {
     border-top: 1px solid #4a416c;
     margin-top: 35px;
@@ -243,15 +279,17 @@ st.markdown("""
 }
 
 </style>
-""", unsafe_allow_html=True)
+"""
+
+st.markdown(CSS, unsafe_allow_html=True)
 
 
-# ==========================================
-# MAGICAL HERO SECTION
-# ==========================================
-st.markdown("""
+# ============================================
+# 3. MAGICAL HERO SECTION
+# ============================================
+
+hero_html = """
 <div class="hero">
-
     <details>
         <summary class="magic-trigger">
 
@@ -280,16 +318,20 @@ st.markdown("""
             <span>🦋</span>
             <span>🦋</span>
         </div>
-
     </details>
-
 </div>
-""", unsafe_allow_html=True)
+"""
+
+st.markdown(
+    textwrap.dedent(hero_html),
+    unsafe_allow_html=True
+)
 
 
-# ==========================================
-# SIDEBAR - PROFILE
-# ==========================================
+# ============================================
+# 4. SIDEBAR - PROFILE
+# ============================================
+
 st.sidebar.markdown("# 🦋 AURORA STUDIO")
 st.sidebar.caption("YOUR PERSONAL AI INTERVIEW WORLD")
 st.sidebar.markdown("---")
@@ -303,7 +345,12 @@ with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
 
     year = st.selectbox(
         "Academic Year",
-        ["1st Year", "2nd Year", "3rd Year", "4th Year"]
+        [
+            "1st Year",
+            "2nd Year",
+            "3rd Year",
+            "4th Year"
+        ]
     )
 
     college = st.text_input(
@@ -317,9 +364,10 @@ with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
     )
 
 
-# ==========================================
-# SIDEBAR - PROJECT
-# ==========================================
+# ============================================
+# 5. SIDEBAR - PROJECT DETAILS
+# ============================================
+
 with st.sidebar.expander("🧬 PROJECT LAB", expanded=False):
 
     project_title = st.text_input(
@@ -333,9 +381,10 @@ with st.sidebar.expander("🧬 PROJECT LAB", expanded=False):
     )
 
 
-# ==========================================
-# AI MODEL SELECTION
-# ==========================================
+# ============================================
+# 6. AI MODEL SELECTION
+# ============================================
+
 st.sidebar.markdown("---")
 st.sidebar.markdown("### 🧠 CHOOSE YOUR AI ENGINE")
 
@@ -351,9 +400,10 @@ st.sidebar.markdown("---")
 st.sidebar.success("✦ YOUR AI STUDIO IS READY ✦")
 
 
-# ==========================================
-# JOB ROLE AND DIFFICULTY
-# ==========================================
+# ============================================
+# 7. JOB ROLE AND DIFFICULTY
+# ============================================
+
 st.markdown(
     '<div class="section-heading">💼 CHOOSE YOUR CAREER PATH</div>',
     unsafe_allow_html=True
@@ -362,6 +412,7 @@ st.markdown(
 col1, col2 = st.columns(2)
 
 with col1:
+
     job_role = st.selectbox(
         "Select Job Role",
         [
@@ -377,6 +428,7 @@ with col1:
     )
 
 with col2:
+
     difficulty = st.selectbox(
         "Select Difficulty Level",
         [
@@ -387,9 +439,10 @@ with col2:
     )
 
 
-# ==========================================
-# MODEL SHOWCASE
-# ==========================================
+# ============================================
+# 8. AI MODEL SHOWCASE
+# ============================================
+
 st.markdown("---")
 
 st.markdown(
@@ -400,15 +453,17 @@ st.markdown(
 ai1, ai2 = st.columns(2)
 
 with ai1:
+
     st.markdown("""
     <div class="ai-card">
         <h3>🫧 GEMINI</h3>
         <p>Google AI-powered interview preparation.</p>
-        <small>Gemini Flash-Lite</small>
+        <small>Gemini 2.5 Flash-Lite</small>
     </div>
     """, unsafe_allow_html=True)
 
 with ai2:
+
     st.markdown("""
     <div class="ai-card">
         <h3>🪐 QWEN</h3>
@@ -418,9 +473,10 @@ with ai2:
     """, unsafe_allow_html=True)
 
 
-# ==========================================
-# AI GENERATION FUNCTION
-# ==========================================
+# ============================================
+# 9. AI GENERATION FUNCTION
+# ============================================
+
 def generate_response(prompt, selected_model):
 
     system_instruction = """
@@ -437,7 +493,8 @@ def generate_response(prompt, selected_model):
     Format each question and answer clearly.
     """
 
-    # GEMINI
+    # GOOGLE GEMINI
+
     if selected_model == "🫧 Google Gemini":
 
         api_key = st.secrets.get("GEMINI_API_KEY")
@@ -451,8 +508,9 @@ def generate_response(prompt, selected_model):
 
         response = client.models.generate_content(
             model="gemini-2.5-flash-lite",
-            contents=system_instruction + "\n\n" + prompt,
+            contents=prompt,
             config={
+                "system_instruction": system_instruction,
                 "temperature": 0.7,
                 "max_output_tokens": 2500
             }
@@ -460,7 +518,8 @@ def generate_response(prompt, selected_model):
 
         result = response.text
 
-    # QWEN
+    # QWEN THROUGH OPENROUTER
+
     elif selected_model == "🪐 Qwen3 32B":
 
         api_key = st.secrets.get("OPENROUTER_API_KEY")
@@ -498,6 +557,7 @@ def generate_response(prompt, selected_model):
         result = response.choices[0].message.content
 
     else:
+
         raise ValueError("Invalid AI model selected.")
 
     if not result:
@@ -506,9 +566,10 @@ def generate_response(prompt, selected_model):
     return result
 
 
-# ==========================================
-# GENERATE BUTTON
-# ==========================================
+# ============================================
+# 10. GENERATE INTERVIEW
+# ============================================
+
 st.markdown("---")
 
 st.markdown(
@@ -516,45 +577,57 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-if st.button("✨ GENERATE MY INTERVIEW ✨", use_container_width=True):
+if st.button(
+    "✨ GENERATE MY INTERVIEW ✨",
+    use_container_width=True
+):
 
     if not name.strip():
+
         st.warning("🪞 Please enter your name in Your Profile.")
 
     elif not introduction.strip():
+
         st.warning("✍️ Please enter your self introduction.")
 
     else:
 
         prompt = f"""
         Generate exactly 5 technical interview questions
-        with answers.
+        with answers for this candidate.
 
-        CANDIDATE:
+        CANDIDATE PROFILE:
+
         Name: {name}
         Academic Year: {year}
         College: {college}
         Self Introduction: {introduction}
 
-        JOB ROLE: {job_role}
+        JOB ROLE:
+        {job_role}
 
-        DIFFICULTY: {difficulty}
+        DIFFICULTY LEVEL:
+        {difficulty}
 
-        PROJECT TITLE: {project_title}
+        PROJECT TITLE:
+        {project_title}
 
-        PROJECT DESCRIPTION: {project_description}
+        PROJECT DESCRIPTION:
+        {project_description}
 
         INSTRUCTIONS:
-        1. Generate exactly five questions with answers.
-        2. Match the job role.
-        3. Match the selected difficulty.
-        4. Consider the candidate's background.
-        5. Include project-related questions if details exist.
-        6. Use practical and industry-relevant questions.
-        7. Explain answers clearly.
-        8. Do not generate more or fewer than five questions.
 
-        OUTPUT:
+        1. Generate exactly 5 questions with answers.
+        2. Match the selected job role.
+        3. Match the selected difficulty level.
+        4. Consider the candidate's academic background.
+        5. Include project-based questions if details exist.
+        6. Include practical real-world questions.
+        7. Explain answers clearly and accurately.
+        8. Do not generate more or fewer than 5 questions.
+
+        OUTPUT FORMAT:
+
         Question 1:
         Answer:
 
@@ -567,7 +640,7 @@ if st.button("✨ GENERATE MY INTERVIEW ✨", use_container_width=True):
         try:
 
             with st.spinner(
-                "🦋 Magic is happening... Your AI interview is being created!"
+                "🦋 Magic is happening... Your interview is being created!"
             ):
 
                 output = generate_response(
@@ -587,6 +660,7 @@ if st.button("✨ GENERATE MY INTERVIEW ✨", use_container_width=True):
             )
 
             with st.container(border=True):
+
                 st.markdown(output)
 
             st.download_button(
@@ -598,18 +672,28 @@ if st.button("✨ GENERATE MY INTERVIEW ✨", use_container_width=True):
             )
 
         except Exception as e:
-            st.error(f"⚠️ Generation failed: {str(e)}")
+
+            st.error(
+                f"⚠️ Interview generation failed: {str(e)}"
+            )
 
 
-# ==========================================
-# FOOTER
-# ==========================================
+# ============================================
+# 11. FOOTER
+# ============================================
+
 st.markdown("""
 <div class="footer">
+
     ✧ EVERY GREAT CAREER BEGINS WITH PREPARATION ✧
+
     <br><br>
+
     <strong>CREATED BY MUNEERA BEGAM</strong>
+
     <br><br>
+
     🦋 AI INTERVIEW ASSISTANT 🦋
+
 </div>
 """, unsafe_allow_html=True)
