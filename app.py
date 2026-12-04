@@ -74,17 +74,16 @@ st.sidebar.subheader("AI_MODEL 🤖")
 
 
 model_choice = st.sidebar.radio(
-    "Select Gemini Model",
+    "Select AI Model",
     [
-        "Gemini 3.8 Flash",
-        "Gemini 3.5 Flash Lite"
-    ],
-    label_visibility="collapsed"
+        "Gemini 3.5 Flash Lite",
+        "Gemini 4 Hydrogen"
+    ]
 )
 
 model_ids = {
-    "Gemini 3.8 Flash": "gemini-3.8-flash",
-    "Gemini 3.5 Flash Lite": "gemini-3.5-flash-lite"
+    "Gemini 3.5 Flash Lite": "gemini-3.5-flash-lite",
+    "Gemini 4 Hydrogen": "gemini-4-hydrogen"
 }
 
 # =====================================
