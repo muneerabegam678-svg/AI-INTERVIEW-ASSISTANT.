@@ -216,7 +216,7 @@ st.sidebar.markdown("### 🧠 SELECT AI MODEL")
 model_choice = st.sidebar.radio(
     "Choose your AI model:",
     [
-        "🫧 Google Gemini",
+        "🫧 gemini-2.5-flash-lite",
         "🪐 Qwen3 32B"
     ]
 )
@@ -271,7 +271,7 @@ c1, c2 = st.columns(2)
 with c1:
     st.markdown("""
     <div class="ai-card">
-        <h3>🫧 GOOGLE GEMINI</h3>
+        <h3>🫧 gemini-2.5-flash-lite </h3>
         <p>AI-powered interview preparation</p>
         <small>Gemini 2.5 Flash-Lite</small>
     </div>
@@ -280,7 +280,7 @@ with c1:
 with c2:
     st.markdown("""
     <div class="ai-card">
-        <h3>🪐 QWEN</h3>
+        <h3>🪐 qwen </h3>
         <p>Technical reasoning and coding practice</p>
         <small>Qwen3 32B</small>
     </div>
