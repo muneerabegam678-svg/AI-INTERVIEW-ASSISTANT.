@@ -1,37 +1,36 @@
 
 import streamlit as st
-import streamlit.components.v1 as components
 from openai import OpenAI
 from google import genai
 
-# ==================================================
-# 1. PAGE CONFIG
-# ==================================================
+# ==========================================
+# PAGE CONFIG
+# ==========================================
 
 st.set_page_config(
     page_title="AI Interview Assistant",
-    page_icon="🦋",
+    page_icon="✦",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# ==================================================
-# 2. WEBSITE DESIGN
-# ==================================================
+# ==========================================
+# CLEAN PROFESSIONAL DESIGN
+# ==========================================
 
 st.markdown("""
 <style>
+
 .stApp {
     background:
-        radial-gradient(ellipse at 5% 10%, #382052 0%, transparent 35%),
-        radial-gradient(ellipse at 95% 90%, #123d4d 0%, transparent 40%),
-        #0c1020;
+        radial-gradient(circle at 90% 10%, #172e43, transparent 35%),
+        #101323;
     color: #ffffff;
 }
 
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #1d1733, #101d2c);
-    border-right: 1px solid #66518e;
+    background: #17192d;
+    border-right: 1px solid #383b5a;
 }
 
 .block-container {
@@ -40,244 +39,140 @@ st.markdown("""
     padding-bottom: 3rem;
 }
 
+/* MAIN TITLE */
+
+.hero {
+    background: linear-gradient(120deg, #25203f, #172c3c);
+    border: 1px solid #625783;
+    border-radius: 18px;
+    padding: 45px 20px;
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.hero-title {
+    font-size: clamp(27px, 4vw, 43px);
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #a8f2eb;
+    margin-bottom: 18px;
+}
+
+.creator {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #ffffff;
+    text-shadow: 0 0 12px #a77de9;
+}
+
+.tagline {
+    color: #c5c7dc;
+    font-size: 15px;
+    margin-top: 15px;
+}
+
+/* SECTION HEADINGS */
+
 .section-heading {
-    color: #b8eee9;
+    color: #a8eee5;
     font-size: 21px;
-    font-weight: 850;
-    margin: 22px 0 14px;
+    font-weight: 800;
+    margin: 22px 0 15px;
 }
 
-.stButton > button {
-    min-height: 53px;
-    border-radius: 15px;
-    border: 1px solid #a98bff;
-    background: linear-gradient(100deg, #7548bd, #168e9e);
-    color: white;
-    font-size: 16px;
-    font-weight: 850;
-    transition: all .3s ease;
-}
+/* SIDEBAR */
 
-.stButton > button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 0 25px #9d79f0;
-    color: white;
-    border-color: #b5fff5;
+.sidebar-title {
+    color: #a8eee5;
+    font-size: 22px;
+    font-weight: 900;
+    padding: 10px 0;
+    letter-spacing: .5px;
 }
 
 [data-testid="stExpander"] {
-    border: 1px solid #665584;
-    border-radius: 15px;
-    background: rgba(255,255,255,.035);
+    border: 1px solid #494665;
+    border-radius: 12px;
+    background: #1c2035;
 }
+
+/* INPUTS */
 
 .stTextInput input,
 .stTextArea textarea {
-    background-color: #1c2036;
+    background: #20243a;
     color: white;
-    border-radius: 10px;
+    border-radius: 9px;
 }
+
+/* BUTTONS */
+
+.stButton > button {
+    min-height: 50px;
+    border-radius: 12px;
+    border: 1px solid #8b78c6;
+    background: linear-gradient(100deg, #6850a4, #247f91);
+    color: white;
+    font-size: 16px;
+    font-weight: 800;
+    transition: .25s;
+}
+
+.stButton > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px #7862b855;
+    color: white;
+}
+
+/* MODEL CARDS */
 
 .ai-card {
-    padding: 23px;
-    min-height: 135px;
-    border: 1px solid #66578c;
-    border-radius: 18px;
-    background: linear-gradient(
-        140deg,
-        rgba(113,77,170,.23),
-        rgba(30,150,157,.13)
-    );
-    transition: .3s;
-}
-
-.ai-card:hover {
-    transform: translateY(-4px);
-    border-color: #a8e9ff;
-    box-shadow: 0 0 22px #7455a955;
+    background: #1c2035;
+    border: 1px solid #555173;
+    border-radius: 14px;
+    padding: 20px;
+    min-height: 120px;
 }
 
 .ai-card h3 {
-    color: #e6d4ff;
+    color: #b9eae9;
 }
 
 .ai-card p {
-    color: #d0c9e4;
+    color: #c6c7da;
 }
+
+/* FOOTER */
 
 .footer {
     text-align: center;
-    padding: 30px 10px;
+    padding: 25px;
     margin-top: 35px;
-    border-top: 1px solid #51456f;
-    color: #c5b8df;
+    border-top: 1px solid #41415e;
+    color: #c4c6d9;
+    font-size: 13px;
 }
 
 .footer strong {
-    color: #e2c6ff;
-    font-size: 21px;
-    font-weight: 950;
-    letter-spacing: 1.5px;
-    text-shadow: 0 0 15px #9c70dc;
+    font-size: 19px;
+    color: #ffffff;
+    font-weight: 900;
+    letter-spacing: 1px;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# ==================================================
-# 3. INTERACTIVE MAGICAL TITLE
-# ==================================================
+# ==========================================
+# MAIN TITLE
+# ==========================================
 
-components.html("""
-<!DOCTYPE html>
-<html>
-<head>
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: transparent;
-}
-
-.hero {
-    position: relative;
-    height: 355px;
-    overflow: hidden;
-    border-radius: 25px;
-    border: 1px solid #9873cb;
-    background:
-        radial-gradient(circle at 15% 20%, #49306d, transparent 55%),
-        radial-gradient(circle at 85% 80%, #14505d, transparent 55%),
-        linear-gradient(135deg, #17152c, #111c31);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    box-shadow: 0 0 35px rgba(140, 97, 187, .2);
-}
-
-.title {
-    position: relative;
-    z-index: 5;
-    cursor: pointer;
-    font-size: clamp(25px, 4vw, 43px);
-    font-weight: 950;
-    letter-spacing: 2px;
-    padding: 12px;
-    background: linear-gradient(
-        90deg, #f0caff, #8ffff0, #ffc5e7, #f0caff
-    );
-    background-size: 250% auto;
-    color: transparent;
-    background-clip: text;
-    -webkit-background-clip: text;
-    animation: gradient 5s linear infinite;
-    transition: transform .3s;
-}
-
-@keyframes gradient {
-    to { background-position: 250% center; }
-}
-
-.title:hover {
-    transform: scale(1.05);
-    filter: drop-shadow(0 0 15px #d5a4ff);
-}
-
-.creator {
-    position: relative;
-    z-index: 5;
-    color: #ffffff;
-    font-size: 20px;
-    font-weight: 950;
-    letter-spacing: 2px;
-    margin-top: 12px;
-    text-shadow: 0 0 15px #ba85ff;
-}
-
-.tagline {
-    position: relative;
-    z-index: 5;
-    color: #d4c8ee;
-    font-size: 14px;
-    margin-top: 16px;
-}
-
-.hint {
-    position: relative;
-    z-index: 5;
-    color: #c5a9f0;
-    font-size: 12px;
-    margin-top: 23px;
-}
-
-.butterfly {
-    position: absolute;
-    left: 50%;
-    top: 65%;
-    font-size: 30px;
-    pointer-events: none;
-    opacity: 0;
-    z-index: 3;
-}
-
-.hero.fly .butterfly {
-    animation: fly 3.5s ease-out forwards;
-}
-
-@keyframes fly {
-    0% {
-        opacity: 0;
-        transform: translate(0, 0) scale(.3) rotate(0deg);
-    }
-    15% { opacity: 1; }
-    100% {
-        opacity: 0;
-        transform:
-            translate(var(--x), var(--y))
-            scale(1.5)
-            rotate(var(--r));
-    }
-}
-
-.sparkle {
-    position: absolute;
-    z-index: 2;
-    color: #fff0b5;
-    pointer-events: none;
-    animation: sparkle 1.5s ease-out forwards;
-}
-
-@keyframes sparkle {
-    0% {
-        opacity: 0;
-        transform: scale(.2);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1.6);
-    }
-    100% {
-        opacity: 0;
-        transform: scale(.2) translateY(-45px);
-    }
-}
-
-</style>
-</head>
-
-<body>
-
-<div class="hero" id="hero">
-
-    <div class="title" id="title">
-        ✦ AI INTERVIEW ASSISTANT ✦
+st.markdown("""
+<div class="hero">
+    <div class="hero-title">
+        AI INTERVIEW ASSISTANT
     </div>
 
     <div class="creator">
@@ -287,95 +182,25 @@ body {
     <div class="tagline">
         Prepare Smart • Practice Better • Shine Brighter
     </div>
-
-    <div class="hint">
-        ✨ CLICK THE TITLE TO RELEASE THE MAGIC ✨
-    </div>
-
 </div>
-
-<script>
-const hero = document.getElementById("hero");
-const title = document.getElementById("title");
-
-function releaseMagic() {
-
-    hero.classList.remove("fly");
-
-    hero.querySelectorAll(".butterfly, .sparkle")
-        .forEach(item => item.remove());
-
-    const butterflies = [
-        "🦋", "🦋", "🦋", "🦋", "🦋",
-        "🦋", "🦋", "🦋", "🦋", "🦋",
-        "🦋", "🦋", "🦋", "🦋"
-    ];
-
-    butterflies.forEach((emoji, index) => {
-
-        const butterfly = document.createElement("span");
-
-        butterfly.className = "butterfly";
-        butterfly.textContent = emoji;
-
-        butterfly.style.setProperty(
-            "--x", (Math.random() * 700 - 350) + "px"
-        );
-
-        butterfly.style.setProperty(
-            "--y", (-100 - Math.random() * 250) + "px"
-        );
-
-        butterfly.style.setProperty(
-            "--r", (Math.random() * 140 - 70) + "deg"
-        );
-
-        butterfly.style.animationDelay =
-            (index * 0.10) + "s";
-
-        hero.appendChild(butterfly);
-    });
-
-    for (let i = 0; i < 24; i++) {
-
-        const sparkle = document.createElement("span");
-
-        sparkle.className = "sparkle";
-        sparkle.textContent = "✦";
-
-        sparkle.style.left = Math.random() * 95 + "%";
-        sparkle.style.top = Math.random() * 90 + "%";
-        sparkle.style.animationDelay =
-            (Math.random() * 0.7) + "s";
-
-        hero.appendChild(sparkle);
-    }
-
-    void hero.offsetWidth;
-    hero.classList.add("fly");
-}
-
-title.addEventListener("click", releaseMagic);
-
-</script>
-
-</body>
-</html>
-""", height=375, scrolling=False)
+""", unsafe_allow_html=True)
 
 
-# ==================================================
-# 4. SIDEBAR PROFILE
-# ==================================================
+# ==========================================
+# SIDEBAR PROFILE
+# ==========================================
 
-st.sidebar.markdown("# 🦋 AURORA STUDIO")
-st.sidebar.caption("YOUR PERSONAL AI INTERVIEW WORLD")
+st.sidebar.markdown(
+    '<div class="sidebar-title">✦ AI INTERVIEW ASSISTANT</div>',
+    unsafe_allow_html=True
+)
+
 st.sidebar.markdown("---")
 
 with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
 
     name = st.text_input(
-        "Your Name",
+        "Name",
         placeholder="Enter your name"
     )
 
@@ -395,15 +220,15 @@ with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
     )
 
 
-# ==================================================
-# 5. PROJECT DETAILS
-# ==================================================
+# ==========================================
+# PROJECT DETAILS
+# ==========================================
 
-with st.sidebar.expander("🧬 PROJECT LAB", expanded=False):
+with st.sidebar.expander("🧬 PROJECT DESCRIPTION", expanded=False):
 
     project_title = st.text_input(
         "Project Title",
-        placeholder="Enter your project title"
+        placeholder="Enter project title"
     )
 
     project_description = st.text_area(
@@ -412,31 +237,29 @@ with st.sidebar.expander("🧬 PROJECT LAB", expanded=False):
     )
 
 
-# ==================================================
-# 6. MODEL SELECTION
-# ==================================================
+# ==========================================
+# AI MODEL SELECTION
+# ==========================================
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("### 🧠 CHOOSE YOUR AI ENGINE")
+
+st.sidebar.markdown("### 🧠 SELECT AI MODEL")
 
 model_choice = st.sidebar.radio(
-    "Select AI Model",
+    "Choose your AI model:",
     [
         "🫧 Google Gemini",
         "🪐 Qwen3 32B"
     ]
 )
 
-st.sidebar.markdown("---")
-st.sidebar.success("✦ AI STUDIO READY ✦")
 
-
-# ==================================================
-# 7. JOB ROLE AND DIFFICULTY
-# ==================================================
+# ==========================================
+# JOB ROLE AND DIFFICULTY
+# ==========================================
 
 st.markdown(
-    '<div class="section-heading">💼 CHOOSE YOUR CAREER PATH</div>',
+    '<div class="section-heading">💼 JOB ROLE & INTERVIEW LEVEL</div>',
     unsafe_allow_html=True
 )
 
@@ -462,61 +285,68 @@ with col2:
 
     difficulty = st.selectbox(
         "Select Difficulty Level",
-        ["Beginner", "Intermediate", "Advanced"]
+        [
+            "Beginner",
+            "Intermediate",
+            "Advanced"
+        ]
     )
 
 
-# ==================================================
-# 8. MODEL SHOWCASE
-# ==================================================
+# ==========================================
+# AI MODEL CARDS
+# ==========================================
 
 st.markdown("---")
 
 st.markdown(
-    '<div class="section-heading">✧ MEET YOUR AI ENGINES</div>',
+    '<div class="section-heading">✦ AVAILABLE AI MODELS</div>',
     unsafe_allow_html=True
 )
 
-ai1, ai2 = st.columns(2)
+c1, c2 = st.columns(2)
 
-with ai1:
+with c1:
+
     st.markdown("""
     <div class="ai-card">
-        <h3>🫧 GEMINI</h3>
-        <p>Google AI-powered interview preparation.</p>
+        <h3>🫧 GOOGLE GEMINI</h3>
+        <p>AI-powered interview preparation</p>
         <small>Gemini 2.5 Flash-Lite</small>
     </div>
     """, unsafe_allow_html=True)
 
-with ai2:
+with c2:
+
     st.markdown("""
     <div class="ai-card">
         <h3>🪐 QWEN</h3>
-        <p>Technical reasoning and coding practice.</p>
+        <p>Technical reasoning and coding practice</p>
         <small>Qwen3 32B</small>
     </div>
     """, unsafe_allow_html=True)
 
 
-# ==================================================
-# 9. AI RESPONSE FUNCTION
-# ==================================================
+# ==========================================
+# AI GENERATION FUNCTION
+# ==========================================
 
 def generate_response(prompt, selected_model):
 
     system_instruction = """
-    You are an expert technical interviewer.
+    You are a professional technical interviewer.
 
     Generate exactly FIVE technical interview questions
-    with clear, accurate and practical answers.
+    with clear and accurate answers.
 
     Match the candidate's job role, academic background,
-    project and selected difficulty.
+    project details and selected difficulty.
 
-    Include project-related questions when details are provided.
+    Include practical and real-world interview questions.
+
     Do not generate more or fewer than five questions.
 
-    Use this format:
+    Format:
 
     Question 1:
     Answer:
@@ -524,7 +354,7 @@ def generate_response(prompt, selected_model):
     Continue until Question 5.
     """
 
-    # GEMINI
+    # GOOGLE GEMINI
 
     if selected_model == "🫧 Google Gemini":
 
@@ -549,7 +379,7 @@ def generate_response(prompt, selected_model):
 
         result = response.text
 
-    # QWEN
+    # QWEN THROUGH OPENROUTER
 
     elif selected_model == "🪐 Qwen3 32B":
 
@@ -588,45 +418,46 @@ def generate_response(prompt, selected_model):
         result = response.choices[0].message.content
 
     else:
-        raise ValueError("Invalid AI model selected.")
+        raise ValueError("Invalid model selected.")
 
     if not result:
-        raise ValueError("The AI model returned an empty response.")
+        raise ValueError("Empty response received from AI.")
 
     return result
 
 
-# ==================================================
-# 10. GENERATE INTERVIEW
-# ==================================================
+# ==========================================
+# GENERATE INTERVIEW
+# ==========================================
 
 st.markdown("---")
 
 st.markdown(
-    '<div class="section-heading">🪄 CREATE YOUR PERSONAL INTERVIEW</div>',
+    '<div class="section-heading">✦ GENERATE YOUR INTERVIEW</div>',
     unsafe_allow_html=True
 )
 
 if st.button(
-    "✨ GENERATE MY INTERVIEW ✨",
+    "GENERATE MY INTERVIEW",
     use_container_width=True
 ):
 
     if not name.strip():
 
-        st.warning("🪞 Please enter your name in Your Profile.")
+        st.warning("Please enter your name in Your Profile.")
 
     elif not introduction.strip():
 
-        st.warning("✍️ Please enter your self introduction.")
+        st.warning("Please enter your self introduction.")
 
     else:
 
         prompt = f"""
         Generate exactly FIVE technical interview questions
-        with answers.
+        with answers for this candidate.
 
         CANDIDATE PROFILE:
+
         Name: {name}
         Academic Year: {year}
         College: {college}
@@ -635,7 +466,7 @@ if st.button(
         JOB ROLE:
         {job_role}
 
-        DIFFICULTY:
+        DIFFICULTY LEVEL:
         {difficulty}
 
         PROJECT TITLE:
@@ -645,12 +476,13 @@ if st.button(
         {project_description}
 
         REQUIREMENTS:
-        1. Exactly five questions and five answers.
+
+        1. Generate exactly five questions and answers.
         2. Match the selected job role.
-        3. Match the selected difficulty: {difficulty}.
-        4. Consider academic background.
+        3. Match the selected difficulty level.
+        4. Consider the candidate's academic background.
         5. Include project-based questions if project details exist.
-        6. Include real-world technical interview questions.
+        6. Include real-world technical questions.
         7. Explain every answer clearly.
         8. Do not generate more or fewer than five questions.
         """
@@ -658,7 +490,7 @@ if st.button(
         try:
 
             with st.spinner(
-                "🦋 Magic is happening... Creating your interview!"
+                "Preparing your personalized interview..."
             ):
 
                 output = generate_response(
@@ -666,14 +498,14 @@ if st.button(
                     model_choice
                 )
 
-            st.success("✨ YOUR INTERVIEW IS READY! ✨")
+            st.success("Interview generated successfully!")
 
             st.balloons()
 
             st.markdown("---")
 
             st.markdown(
-                '<div class="section-heading">💎 YOUR INTERVIEW COLLECTION</div>',
+                '<div class="section-heading">YOUR INTERVIEW QUESTIONS</div>',
                 unsafe_allow_html=True
             )
 
@@ -681,7 +513,7 @@ if st.button(
                 st.markdown(output)
 
             st.download_button(
-                label="🧾 DOWNLOAD MY INTERVIEW",
+                label="DOWNLOAD INTERVIEW QUESTIONS",
                 data=output,
                 file_name="AI_Interview_Assistant.txt",
                 mime="text/plain",
@@ -689,19 +521,18 @@ if st.button(
             )
 
         except Exception as e:
-            st.error(f"⚠️ Generation failed: {str(e)}")
+
+            st.error(f"Generation failed: {str(e)}")
 
 
-# ==================================================
-# 11. FOOTER
-# ==================================================
+# ==========================================
+# FOOTER
+# ==========================================
 
 st.markdown("""
 <div class="footer">
-    ✧ EVERY GREAT CAREER BEGINS WITH PREPARATION ✧
+    <strong>AI INTERVIEW ASSISTANT</strong>
     <br><br>
-    <strong>CREATED BY MUNEERA BEGAM</strong>
-    <br><br>
-    🦋 AI INTERVIEW ASSISTANT 🦋
+    CREATED BY MUNEERA BEGAM
 </div>
 """, unsafe_allow_html=True)
