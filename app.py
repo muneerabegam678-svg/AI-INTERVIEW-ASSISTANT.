@@ -3,9 +3,9 @@ import streamlit as st
 from openai import OpenAI
 from google import genai
 
-# ==========================================
-# PAGE CONFIG
-# ==========================================
+# =====================================
+# PAGE CONFIGURATION
+# =====================================
 
 st.set_page_config(
     page_title="AI Interview Assistant",
@@ -14,23 +14,20 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ==========================================
+# =====================================
 # CLEAN PROFESSIONAL DESIGN
-# ==========================================
+# =====================================
 
 st.markdown("""
 <style>
-
 .stApp {
-    background:
-        radial-gradient(circle at 90% 10%, #172e43, transparent 35%),
-        #101323;
+    background: #101323;
     color: #ffffff;
 }
 
 [data-testid="stSidebar"] {
-    background: #17192d;
-    border-right: 1px solid #383b5a;
+    background: #191b30;
+    border-right: 1px solid #41435d;
 }
 
 .block-container {
@@ -39,37 +36,37 @@ st.markdown("""
     padding-bottom: 3rem;
 }
 
-/* MAIN TITLE */
+/* TITLE DESIGN */
 
 .hero {
-    background: linear-gradient(120deg, #25203f, #172c3c);
-    border: 1px solid #625783;
-    border-radius: 18px;
-    padding: 45px 20px;
+    background: linear-gradient(120deg, #25203f, #183548);
+    border: 1px solid #716398;
+    border-radius: 16px;
+    padding: 38px 15px;
     text-align: center;
     margin-bottom: 35px;
 }
 
 .hero-title {
-    font-size: clamp(27px, 4vw, 43px);
+    color: #aaf4eb;
+    font-size: clamp(25px, 4vw, 42px);
     font-weight: 900;
     letter-spacing: 1.5px;
-    color: #a8f2eb;
-    margin-bottom: 18px;
+    margin-bottom: 15px;
 }
 
 .creator {
+    color: #ffffff;
     font-size: 22px;
     font-weight: 900;
     letter-spacing: 1.5px;
-    color: #ffffff;
     text-shadow: 0 0 12px #a77de9;
 }
 
 .tagline {
-    color: #c5c7dc;
-    font-size: 15px;
-    margin-top: 15px;
+    color: #c8cbe0;
+    font-size: 14px;
+    margin-top: 13px;
 }
 
 /* SECTION HEADINGS */
@@ -82,14 +79,6 @@ st.markdown("""
 }
 
 /* SIDEBAR */
-
-.sidebar-title {
-    color: #a8eee5;
-    font-size: 22px;
-    font-weight: 900;
-    padding: 10px 0;
-    letter-spacing: .5px;
-}
 
 [data-testid="stExpander"] {
     border: 1px solid #494665;
@@ -151,7 +140,6 @@ st.markdown("""
     margin-top: 35px;
     border-top: 1px solid #41415e;
     color: #c4c6d9;
-    font-size: 13px;
 }
 
 .footer strong {
@@ -160,42 +148,23 @@ st.markdown("""
     font-weight: 900;
     letter-spacing: 1px;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
 
-# ==========================================
+# =====================================
 # MAIN TITLE
-# ==========================================
+# =====================================
 
-st.markdown("""
-<div class="hero">
-    <div class="hero-title">
-        AI INTERVIEW ASSISTANT
-    </div>
-
-    <div class="creator">
-        CREATED BY MUNEERA BEGAM
-    </div>
-
-    <div class="tagline">
-        Prepare Smart • Practice Better • Shine Brighter
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-
-# ==========================================
-# SIDEBAR PROFILE
-# ==========================================
-
-st.sidebar.markdown(
-    '<div class="sidebar-title">✦ AI INTERVIEW ASSISTANT</div>',
+st.markdown(
+    '<div class="hero"><div class="hero-title">AI INTERVIEW ASSISTANT</div><div class="creator">CREATED BY MUNEERA BEGAM</div><div class="tagline">Prepare Smart • Practice Better • Shine Brighter</div></div>',
     unsafe_allow_html=True
 )
 
-st.sidebar.markdown("---")
+
+# =====================================
+# SIDEBAR - PROFILE
+# =====================================
 
 with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
 
@@ -220,9 +189,9 @@ with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
     )
 
 
-# ==========================================
-# PROJECT DETAILS
-# ==========================================
+# =====================================
+# SIDEBAR - PROJECT
+# =====================================
 
 with st.sidebar.expander("🧬 PROJECT DESCRIPTION", expanded=False):
 
@@ -237,12 +206,11 @@ with st.sidebar.expander("🧬 PROJECT DESCRIPTION", expanded=False):
     )
 
 
-# ==========================================
+# =====================================
 # AI MODEL SELECTION
-# ==========================================
+# =====================================
 
 st.sidebar.markdown("---")
-
 st.sidebar.markdown("### 🧠 SELECT AI MODEL")
 
 model_choice = st.sidebar.radio(
@@ -254,9 +222,9 @@ model_choice = st.sidebar.radio(
 )
 
 
-# ==========================================
+# =====================================
 # JOB ROLE AND DIFFICULTY
-# ==========================================
+# =====================================
 
 st.markdown(
     '<div class="section-heading">💼 JOB ROLE & INTERVIEW LEVEL</div>',
@@ -266,7 +234,6 @@ st.markdown(
 col1, col2 = st.columns(2)
 
 with col1:
-
     job_role = st.selectbox(
         "Select Job Role",
         [
@@ -282,20 +249,15 @@ with col1:
     )
 
 with col2:
-
     difficulty = st.selectbox(
         "Select Difficulty Level",
-        [
-            "Beginner",
-            "Intermediate",
-            "Advanced"
-        ]
+        ["Beginner", "Intermediate", "Advanced"]
     )
 
 
-# ==========================================
+# =====================================
 # AI MODEL CARDS
-# ==========================================
+# =====================================
 
 st.markdown("---")
 
@@ -307,7 +269,6 @@ st.markdown(
 c1, c2 = st.columns(2)
 
 with c1:
-
     st.markdown("""
     <div class="ai-card">
         <h3>🫧 GOOGLE GEMINI</h3>
@@ -317,7 +278,6 @@ with c1:
     """, unsafe_allow_html=True)
 
 with c2:
-
     st.markdown("""
     <div class="ai-card">
         <h3>🪐 QWEN</h3>
@@ -327,9 +287,9 @@ with c2:
     """, unsafe_allow_html=True)
 
 
-# ==========================================
+# =====================================
 # AI GENERATION FUNCTION
-# ==========================================
+# =====================================
 
 def generate_response(prompt, selected_model):
 
@@ -343,18 +303,13 @@ def generate_response(prompt, selected_model):
     project details and selected difficulty.
 
     Include practical and real-world interview questions.
-
     Do not generate more or fewer than five questions.
 
     Format:
-
     Question 1:
     Answer:
-
     Continue until Question 5.
     """
-
-    # GOOGLE GEMINI
 
     if selected_model == "🫧 Google Gemini":
 
@@ -378,8 +333,6 @@ def generate_response(prompt, selected_model):
         )
 
         result = response.text
-
-    # QWEN THROUGH OPENROUTER
 
     elif selected_model == "🪐 Qwen3 32B":
 
@@ -418,7 +371,7 @@ def generate_response(prompt, selected_model):
         result = response.choices[0].message.content
 
     else:
-        raise ValueError("Invalid model selected.")
+        raise ValueError("Invalid AI model selected.")
 
     if not result:
         raise ValueError("Empty response received from AI.")
@@ -426,9 +379,9 @@ def generate_response(prompt, selected_model):
     return result
 
 
-# ==========================================
+# =====================================
 # GENERATE INTERVIEW
-# ==========================================
+# =====================================
 
 st.markdown("---")
 
@@ -443,11 +396,9 @@ if st.button(
 ):
 
     if not name.strip():
-
         st.warning("Please enter your name in Your Profile.")
 
     elif not introduction.strip():
-
         st.warning("Please enter your self introduction.")
 
     else:
@@ -457,7 +408,6 @@ if st.button(
         with answers for this candidate.
 
         CANDIDATE PROFILE:
-
         Name: {name}
         Academic Year: {year}
         College: {college}
@@ -476,12 +426,11 @@ if st.button(
         {project_description}
 
         REQUIREMENTS:
-
         1. Generate exactly five questions and answers.
         2. Match the selected job role.
-        3. Match the selected difficulty level.
+        3. Match the selected difficulty.
         4. Consider the candidate's academic background.
-        5. Include project-based questions if project details exist.
+        5. Include project-based questions if details exist.
         6. Include real-world technical questions.
         7. Explain every answer clearly.
         8. Do not generate more or fewer than five questions.
@@ -499,8 +448,6 @@ if st.button(
                 )
 
             st.success("Interview generated successfully!")
-
-            st.balloons()
 
             st.markdown("---")
 
@@ -521,18 +468,14 @@ if st.button(
             )
 
         except Exception as e:
-
             st.error(f"Generation failed: {str(e)}")
 
 
-# ==========================================
+# =====================================
 # FOOTER
-# ==========================================
+# =====================================
 
-st.markdown("""
-<div class="footer">
-    <strong>AI INTERVIEW ASSISTANT</strong>
-    <br><br>
-    CREATED BY MUNEERA BEGAM
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    '<div class="footer"><strong>AI INTERVIEW ASSISTANT</strong><br><br>CREATED BY MUNEERA BEGAM</div>',
+    unsafe_allow_html=True
+)
