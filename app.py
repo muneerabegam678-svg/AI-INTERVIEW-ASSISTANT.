@@ -1,117 +1,230 @@
 
 import streamlit as st
-from google import genai
-from google.genai import types
+from openai import OpenAI
 
-# =====================================
-# 1. PAGE CONFIGURATION
-# =====================================
-
+# --------------------------------
+# PAGE CONFIGURATION
+# --------------------------------
 st.set_page_config(
-    page_title="AI INTERVIEW ASSISTANT",
-    page_icon="🌊",
+    page_title="AI Interview Studio",
+    page_icon="🪄",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# =====================================
-# 2. CUSTOM CSS
-# =====================================
-
+# --------------------------------
+# CUSTOM CSS
+# --------------------------------
 st.markdown("""
 <style>
-.main-title {
-    text-align: center;
-    font-size: 42px;
+.stApp {
+    background-color: #10131c;
+    color: white;
+}
+
+h1, h2, h3 {
+    color: #f5eaff;
+}
+
+.stButton > button {
+    background: linear-gradient(90deg, #8e44ad, #3498db);
+    color: white;
+    border-radius: 12px;
+    border: none;
+    height: 48px;
     font-weight: bold;
-    margin-top: 35px;
 }
-.creator {
-    text-align: center;
-    color: #999999;
-    margin-bottom: 30px;
+
+.stButton > button:hover {
+    background: linear-gradient(90deg, #3498db, #8e44ad);
+    color: white;
 }
+
+[data-testid="stSidebar"] {
+    background-color: #191d2b;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# =====================================
-# 3. SIDEBAR - PROFILE
-# =====================================
 
-st.sidebar.title("AI INTERVIEW ASSISTANT")
+# --------------------------------
+# SIDEBAR
+# --------------------------------
+st.sidebar.markdown("# 𓆩🪄 AI INTERVIEW STUDIO 𓆪")
+st.sidebar.markdown("---")
 
-with st.sidebar.expander("👤 Your Profile"):
+# TAB 1 - YOUR PROFILE
+with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
 
-    name = st.text_input("Name")
+    name = st.text_input(
+        "Your Name",
+        placeholder="Enter your name"
+    )
 
     year = st.selectbox(
-        "Year",
+        "🎓 Academic Year",
         ["1st Year", "2nd Year", "3rd Year", "4th Year"]
     )
 
-    college = st.text_input("College")
-
-    introduction = st.text_area("Self Introduction")
-
-# =====================================
-# 4. PROJECT DESCRIPTION
-# =====================================
-
-with st.sidebar.expander("📋 Project_Description"):
-
-    project_title = st.text_input("Project Title")
-
-    project_description = st.text_area(
-        "Project Description"
+    college = st.text_input(
+        "🏛️ College Name",
+        placeholder="Enter your college"
     )
 
-# =====================================
-# 5. MODEL SELECTION
-# =====================================
+    introduction = st.text_area(
+        "✍️ Self Introduction",
+        placeholder="Introduce yourself..."
+    )
 
-st.sidebar.divider()
-st.sidebar.subheader("AI_MODEL 🤖")
 
+# TAB 2 - PROJECT DESCRIPTION
+with st.sidebar.expander("🧬 PROJECT DESCRIPTION", expanded=False):
+
+    project_title = st.text_input(
+        "Project Title",
+        placeholder="Enter your project title"
+    )
+
+    project_description = st.text_area(
+        "Project Description",
+        placeholder="Explain your project and technologies used..."
+    )
+
+
+# --------------------------------
+# AI MODEL SELECTION
+# --------------------------------
+st.sidebar.markdown("---")
+st.sidebar.markdown("### 🧠 SELECT AI MODEL")
 
 model_choice = st.sidebar.radio(
-    "Select AI Model",
+    "Choose your AI model:",
     [
-        "Gemini 3.5 Flash Lite",
-        "Gemini 4 Hydrogen"
+        "🪷 OPENAI - GPT-4.1",
+        "🫧 OPENAI - GPT-4.1 MINI",
+        "🪐 QWEN - QWEN3 32B"
     ]
 )
 
-model_ids = {
-    "Gemini 3.5 Flash Lite": "gemini-3.5-flash-lite",
-    "Gemini 4 Hydrogen": "gemini-4-hydrogen"
-}
 
-# =====================================
-# 6. MAIN PAGE
-# =====================================
+# --------------------------------
+# AI RESPONSE FUNCTION
+# --------------------------------
+def generate_response(prompt, selected_model):
 
+    # OPENAI GPT-4.1
+    if selected_model == "🪷 OPENAI - GPT-4.1":
+
+        api_key = st.secrets.get("OPENAI_API_KEY")
+
+        if not api_key:
+            raise ValueError(
+                "OPENAI_API_KEY is missing in Streamlit Secrets."
+            )
+
+        client = OpenAI(
+            api_key=api_key,
+            timeout=60.0
+        )
+
+        model_name = "gpt-4.1"
+
+    # OPENAI GPT-4.1 MINI
+    elif selected_model == "🫧 OPENAI - GPT-4.1 MINI":
+
+        api_key = st.secrets.get("OPENAI_API_KEY")
+
+        if not api_key:
+            raise ValueError(
+                "OPENAI_API_KEY is missing in Streamlit Secrets."
+            )
+
+        client = OpenAI(
+            api_key=api_key,
+            timeout=60.0
+        )
+
+        model_name = "gpt-4.1-mini"
+
+    # QWEN MODEL THROUGH OPENROUTER
+    elif selected_model == "🪐 QWEN - QWEN3 32B":
+
+        api_key = st.secrets.get("OPENROUTER_API_KEY")
+
+        if not api_key:
+            raise ValueError(
+                "OPENROUTER_API_KEY is missing in Streamlit Secrets."
+            )
+
+        client = OpenAI(
+            api_key=api_key,
+            base_url="https://openrouter.ai/api/v1",
+            timeout=90.0,
+            default_headers={
+                "X-Title": "AI Interview Studio"
+            }
+        )
+
+        model_name = "qwen/qwen3-32b"
+
+    else:
+        raise ValueError("Please select a valid AI model.")
+
+    response = client.chat.completions.create(
+        model=model_name,
+        messages=[
+            {
+                "role": "system",
+                "content": """
+                You are a professional technical interviewer.
+                Generate relevant, accurate and practical
+                interview questions and answers.
+                """
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        temperature=0.7,
+        max_tokens=2500
+    )
+
+    result = response.choices[0].message.content
+
+    if not result:
+        raise ValueError("The AI model returned an empty response.")
+
+    return result
+
+
+# --------------------------------
+# MAIN PAGE
+# --------------------------------
 st.markdown(
-    '<div class="main-title">'
-    'AI INTERVIEW ASSISTANT 🌊</div>',
+    "<h1 style='text-align:center;'>𓆩🪄 AI INTERVIEW STUDIO 𓆪</h1>",
     unsafe_allow_html=True
 )
 
 st.markdown(
-    '<div class="creator">'
-    'Created by MUNEERA BEGAM</div>',
+    "<p style='text-align:center;'>"
+    "Your Personal AI-Powered Interview Preparation Assistant"
+    "</p>",
     unsafe_allow_html=True
 )
 
-# =====================================
-# 7. JOB ROLE
-# =====================================
+st.markdown("---")
 
-role = st.selectbox(
-    "JOB_ROLE 😎",
+# JOB ROLE DROPDOWN
+st.markdown("### 💼 JOB ROLE")
+
+job_role = st.selectbox(
+    "Select your desired job role:",
     [
-        "Python developer",
-        "Java developer",
-        "Data analyst",
+        "Python Developer",
+        "Java Developer",
+        "Data Analyst",
         "AI Engineer",
         "Machine Learning Engineer",
         "Full Stack Developer",
@@ -120,145 +233,129 @@ role = st.selectbox(
     ]
 )
 
-# =====================================
-# 8. DIFFICULTY
-# =====================================
+
+# DIFFICULTY DROPDOWN
+st.markdown("### 🎚️ DIFFICULTY LEVEL")
 
 difficulty = st.selectbox(
-    "Level 🧑‍💻",
-    ["Beginner", "Intermediate", "Advanced"]
+    "Select interview difficulty:",
+    [
+        "Beginner",
+        "Intermediate",
+        "Advanced"
+    ]
 )
 
-# =====================================
-# 9. GEMINI API FUNCTION
-# =====================================
+st.markdown("---")
 
-def generate_response(prompt, selected_model):
 
-    api_key = st.secrets.get("GEMINI_API_KEY")
-
-    if not api_key:
-        raise ValueError(
-            "Gemini API key missing. "
-            "Add GEMINI_API_KEY in Streamlit Secrets."
-        )
-
-    client = genai.Client(api_key=api_key)
-
-    response = client.models.generate_content(
-        model=selected_model,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            temperature=0.7,
-            max_output_tokens=2500
-        )
-    )
-
-    if not response.text:
-        raise ValueError("Gemini returned an empty response.")
-
-    return response.text
-
-# =====================================
-# 10. GENERATE RESPONSE
-# =====================================
-
-if st.button("Generate response"):
+# --------------------------------
+# GENERATE INTERVIEW BUTTON
+# --------------------------------
+if st.button("✨ Generate My Interview", use_container_width=True):
 
     if not name.strip():
-        st.warning("Please enter your name.")
+        st.warning("🪞 Please enter your name in Your Profile.")
 
     elif not introduction.strip():
-        st.warning("Please enter your self introduction.")
+        st.warning("✍️ Please enter your self introduction.")
 
     else:
 
+        # PROMPT INCLUDING ALL DETAILS
         prompt = f"""
-You are an experienced technical interviewer
-with 10 years of industry experience.
+        Generate exactly 5 technical interview questions
+        and answers for the candidate.
 
-Generate exactly 5 technical interview questions
-with detailed answers.
+        CANDIDATE PROFILE:
+        Name: {name}
+        Academic Year: {year}
+        College: {college}
+        Self Introduction: {introduction}
 
-CANDIDATE PROFILE:
+        JOB ROLE:
+        {job_role}
 
-Name: {name}
-Year: {year}
-College: {college}
-Self Introduction: {introduction}
+        DIFFICULTY LEVEL:
+        {difficulty}
 
-JOB ROLE:
-{role}
+        PROJECT DETAILS:
+        Project Title: {project_title}
+        Project Description: {project_description}
 
-DIFFICULTY LEVEL:
-{difficulty}
+        INSTRUCTIONS:
 
-PROJECT TITLE:
-{project_title}
+        1. Generate exactly 5 interview questions.
+        2. Provide a clear answer for every question.
+        3. Match all questions to the selected job role.
+        4. Follow the selected difficulty level: {difficulty}.
+        5. Use the candidate's profile and academic background.
+        6. Include project-related questions if project details
+           are provided.
+        7. Make the answers technically correct and easy to understand.
+        8. Include practical and real-world interview questions.
+        9. Do not generate more or fewer than 5 questions.
 
-PROJECT DESCRIPTION:
-{project_description}
+        OUTPUT FORMAT:
 
-INSTRUCTIONS:
+        Question 1:
+        Answer:
 
-1. Generate exactly 5 questions.
-2. Match the selected job role.
-3. Follow the selected difficulty.
-4. Give an answer for every question.
-5. Use simple explanations and practical examples.
-6. Include project-based questions if project details exist.
-7. Make questions useful for real technical interviews.
+        Question 2:
+        Answer:
 
-FORMAT:
-
-Question 1:
-Answer:
-
-Question 2:
-Answer:
-
-Continue until Question 5.
-"""
+        Continue until Question 5.
+        """
 
         try:
 
             with st.spinner(
-                "🤖 Gemini is generating your interview questions..."
+                "🪄 Your AI interview is being prepared..."
             ):
 
                 output = generate_response(
                     prompt,
-                    model_ids[model_choice]
+                    model_choice
                 )
 
-            st.success(
-                "Interview questions generated successfully!"
-            )
+            st.success("🦋 Interview generated successfully!")
 
-            st.subheader("🎯 Your Interview Questions")
+            st.markdown("---")
+
+            st.markdown("### 💎 YOUR INTERVIEW QUESTIONS")
 
             st.markdown(output)
 
+            st.markdown("---")
+
+            # DOWNLOAD BUTTON
             st.download_button(
-                "📥 Download Questions",
+                label="🧾 Download My Interview",
                 data=output,
-                file_name="interview_questions.txt",
-                mime="text/plain"
+                file_name="AI_Interview_Questions.txt",
+                mime="text/plain",
+                use_container_width=True
             )
 
         except Exception as e:
 
-            st.error(f"Generation failed: {e}")
+            st.error(
+                f"⚠️ Interview generation failed: {str(e)}"
+            )
 
-# =====================================
-# 11. FOOTER
-# =====================================
 
-st.divider()
+# --------------------------------
+# FOOTER
+# --------------------------------
+st.markdown("---")
 
-st.caption(
-    "Developed by Muneera Begam | "
-    "AI Interview Assistant"
+st.markdown(
+    "<p style='text-align:center;'>"
+    "Crafted with 🪄 by Muneera Begam"
+    "</p>",
+    unsafe_allow_html=True
 )
 
 
+ 
+            
