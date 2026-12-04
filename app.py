@@ -1,10 +1,11 @@
+
 import streamlit as st
 from openai import OpenAI
 from google import genai
 
-# ==================================================
-# 1. PAGE CONFIG
-# ==================================================
+# ==========================================
+# 1. PAGE CONFIGURATION
+# ==========================================
 
 st.set_page_config(
     page_title="AI Interview Assistant",
@@ -13,17 +14,14 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ==================================================
+# ==========================================
 # 2. CUSTOM CSS
-# ==================================================
+# ==========================================
 
 st.markdown("""
 <style>
-
 .stApp {
-    background:
-        radial-gradient(circle at 90% 10%, #172e43, transparent 35%),
-        #101323;
+    background: radial-gradient(circle at 90% 10%, #172e43, transparent 35%), #101323;
     color: #ffffff;
 }
 
@@ -63,6 +61,7 @@ st.markdown("""
     font-weight: 900;
     letter-spacing: 1.5px;
     text-shadow: 0 0 12px #a77de9;
+    margin-top: 10px;
 }
 
 .tagline {
@@ -116,7 +115,7 @@ st.markdown("""
     color: white;
 }
 
-/* AI MODEL CARDS */
+/* MODEL CARDS */
 
 .ai-card {
     background: #1c2035;
@@ -150,35 +149,22 @@ st.markdown("""
     font-weight: 900;
     letter-spacing: 1px;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
 
-# ==================================================
+# ==========================================
 # 3. MAIN TITLE
-# ==================================================
+# ==========================================
 
-st.markdown("""
-<div class="hero">
-    <div class="hero-title">
-        AI INTERVIEW ASSISTANT
-    </div>
+header_html = '<div class="hero"><div class="hero-title">AI INTERVIEW ASSISTANT</div><div class="creator">CREATED BY MUNEERA BEGAM</div><div class="tagline">Prepare Smart • Practice Better • Shine Brighter</div></div>'
 
-    <div class="creator">
-        CREATED BY MUNEERA BEGAM
-    </div>
-
-    <div class="tagline">
-        Prepare Smart • Practice Better • Shine Brighter
-    </div>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(header_html, unsafe_allow_html=True)
 
 
-# ==================================================
-# 4. SIDEBAR - PROFILE
-# ==================================================
+# ==========================================
+# 4. SIDEBAR - YOUR PROFILE
+# ==========================================
 
 with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
 
@@ -189,12 +175,7 @@ with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
 
     year = st.selectbox(
         "Academic Year",
-        [
-            "1st Year",
-            "2nd Year",
-            "3rd Year",
-            "4th Year"
-        ]
+        ["1st Year", "2nd Year", "3rd Year", "4th Year"]
     )
 
     college = st.text_input(
@@ -208,14 +189,11 @@ with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
     )
 
 
-# ==================================================
+# ==========================================
 # 5. SIDEBAR - PROJECT DESCRIPTION
-# ==================================================
+# ==========================================
 
-with st.sidebar.expander(
-    "🧬 PROJECT DESCRIPTION",
-    expanded=False
-):
+with st.sidebar.expander("🧬 PROJECT DESCRIPTION", expanded=False):
 
     project_title = st.text_input(
         "Project Title",
@@ -228,9 +206,9 @@ with st.sidebar.expander(
     )
 
 
-# ==================================================
+# ==========================================
 # 6. AI MODEL SELECTION
-# ==================================================
+# ==========================================
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("### 🧠 SELECT AI MODEL")
@@ -244,9 +222,9 @@ model_choice = st.sidebar.radio(
 )
 
 
-# ==================================================
+# ==========================================
 # 7. JOB ROLE AND DIFFICULTY
-# ==================================================
+# ==========================================
 
 st.markdown(
     '<div class="section-heading">💼 JOB ROLE & INTERVIEW LEVEL</div>',
@@ -256,7 +234,6 @@ st.markdown(
 col1, col2 = st.columns(2)
 
 with col1:
-
     job_role = st.selectbox(
         "Select Job Role",
         [
@@ -272,20 +249,15 @@ with col1:
     )
 
 with col2:
-
     difficulty = st.selectbox(
         "Select Difficulty Level",
-        [
-            "Beginner",
-            "Intermediate",
-            "Advanced"
-        ]
+        ["Beginner", "Intermediate", "Advanced"]
     )
 
 
-# ==================================================
+# ==========================================
 # 8. AVAILABLE AI MODELS
-# ==================================================
+# ==========================================
 
 st.markdown("---")
 
@@ -297,7 +269,6 @@ st.markdown(
 c1, c2 = st.columns(2)
 
 with c1:
-
     st.markdown("""
     <div class="ai-card">
         <h3>🫧 GEMINI 3.5 FLASH-LITE</h3>
@@ -307,7 +278,6 @@ with c1:
     """, unsafe_allow_html=True)
 
 with c2:
-
     st.markdown("""
     <div class="ai-card">
         <h3>🪐 QWEN3 32B</h3>
@@ -317,9 +287,9 @@ with c2:
     """, unsafe_allow_html=True)
 
 
-# ==================================================
+# ==========================================
 # 9. AI GENERATION FUNCTION
-# ==================================================
+# ==========================================
 
 def generate_response(prompt, selected_model):
 
@@ -336,7 +306,7 @@ def generate_response(prompt, selected_model):
 
     Do not generate more or fewer than five questions.
 
-    Use this format:
+    Format:
 
     Question 1:
     Answer:
@@ -347,9 +317,7 @@ def generate_response(prompt, selected_model):
     Continue until Question 5.
     """
 
-    # ----------------------------------------------
-    # GEMINI
-    # ----------------------------------------------
+    # GEMINI MODEL
 
     if selected_model == "🫧 Gemini 3.5 Flash-Lite":
 
@@ -361,7 +329,8 @@ def generate_response(prompt, selected_model):
             )
 
         client = genai.Client(
-            api_key=api_key
+            api_key=api_key,
+            http_options={"timeout": 120000}
         )
 
         response = client.models.generate_content(
@@ -376,9 +345,7 @@ def generate_response(prompt, selected_model):
 
         result = response.text
 
-    # ----------------------------------------------
-    # QWEN THROUGH OPENROUTER
-    # ----------------------------------------------
+    # QWEN MODEL
 
     elif selected_model == "🪐 Qwen3 32B":
 
@@ -417,9 +384,8 @@ def generate_response(prompt, selected_model):
         result = response.choices[0].message.content
 
     else:
-
         raise ValueError(
-            "Invalid AI model selected. Please select Gemini or Qwen."
+            "Invalid AI model selected."
         )
 
     if not result:
@@ -430,9 +396,9 @@ def generate_response(prompt, selected_model):
     return result
 
 
-# ==================================================
+# ==========================================
 # 10. GENERATE INTERVIEW
-# ==================================================
+# ==========================================
 
 st.markdown("---")
 
@@ -447,16 +413,10 @@ if st.button(
 ):
 
     if not name.strip():
-
-        st.warning(
-            "Please enter your name in Your Profile."
-        )
+        st.warning("Please enter your name in Your Profile.")
 
     elif not introduction.strip():
-
-        st.warning(
-            "Please enter your self introduction."
-        )
+        st.warning("Please enter your self introduction.")
 
     else:
 
@@ -506,9 +466,7 @@ if st.button(
                     model_choice
                 )
 
-            st.success(
-                "Interview generated successfully!"
-            )
+            st.success("Interview generated successfully!")
 
             st.markdown("---")
 
@@ -518,7 +476,6 @@ if st.button(
             )
 
             with st.container(border=True):
-
                 st.markdown(output)
 
             st.download_button(
@@ -530,20 +487,14 @@ if st.button(
             )
 
         except Exception as e:
-
-            st.error(
-                f"Generation failed: {str(e)}"
-            )
+            st.error(f"Generation failed: {str(e)}")
 
 
-# ==================================================
+# ==========================================
 # 11. FOOTER
-# ==================================================
+# ==========================================
 
-st.markdown("""
-<div class="footer">
-    <strong>AI INTERVIEW ASSISTANT</strong>
-    <br><br>
-    CREATED BY MUNEERA BEGAM
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    '<div class="footer"><strong>AI INTERVIEW ASSISTANT</strong><br><br>CREATED BY MUNEERA BEGAM</div>',
+    unsafe_allow_html=True
+)
