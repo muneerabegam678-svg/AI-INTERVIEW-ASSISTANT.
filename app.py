@@ -151,7 +151,7 @@ st.markdown(header_html, unsafe_allow_html=True)
 # 4. YOUR PROFILE - PRE-FILLED
 # ==========================================
 
-with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
+with st.sidebar.expander("🪞 MY PORTFOLIO", expanded=True):
 
     name = st.text_input(
         "Name",
