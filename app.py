@@ -36,8 +36,6 @@ st.markdown("""
     padding-bottom: 3rem;
 }
 
-/* HEADER */
-
 .hero {
     background: linear-gradient(120deg, #25203f, #183548);
     border: 1px solid #716398;
@@ -61,7 +59,6 @@ st.markdown("""
     font-weight: 900;
     letter-spacing: 1.5px;
     text-shadow: 0 0 12px #a77de9;
-    margin-top: 10px;
 }
 
 .tagline {
@@ -70,8 +67,6 @@ st.markdown("""
     margin-top: 13px;
 }
 
-/* SECTION HEADINGS */
-
 .section-heading {
     color: #a8eee5;
     font-size: 21px;
@@ -79,15 +74,11 @@ st.markdown("""
     margin: 22px 0 15px;
 }
 
-/* EXPANDERS */
-
 [data-testid="stExpander"] {
     border: 1px solid #494665;
     border-radius: 12px;
     background: #1c2035;
 }
-
-/* INPUTS */
 
 .stTextInput input,
 .stTextArea textarea {
@@ -95,8 +86,6 @@ st.markdown("""
     color: white;
     border-radius: 9px;
 }
-
-/* BUTTONS */
 
 .stButton > button {
     min-height: 50px;
@@ -115,8 +104,6 @@ st.markdown("""
     color: white;
 }
 
-/* MODEL CARDS */
-
 .ai-card {
     background: #1c2035;
     border: 1px solid #555173;
@@ -132,8 +119,6 @@ st.markdown("""
 .ai-card p {
     color: #c6c7da;
 }
-
-/* FOOTER */
 
 .footer {
     text-align: center;
@@ -163,46 +148,69 @@ st.markdown(header_html, unsafe_allow_html=True)
 
 
 # ==========================================
-# 4. SIDEBAR - YOUR PROFILE
+# 4. YOUR PROFILE - PRE-FILLED
 # ==========================================
 
 with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
 
     name = st.text_input(
         "Name",
-        placeholder="Enter your name"
+        value="Muneera Begam M"
     )
 
     year = st.selectbox(
         "Academic Year",
-        ["1st Year", "2nd Year", "3rd Year", "4th Year"]
+        ["1st Year", "2nd Year", "3rd Year", "4th Year"],
+        index=2
     )
 
     college = st.text_input(
         "College Name",
-        placeholder="Enter college name"
+        value="SRM Institute of Technology"
     )
 
     introduction = st.text_area(
         "Self Introduction",
-        placeholder="Tell us about yourself..."
+        value=(
+            "I am Muneera Begam, a B.Tech Artificial Intelligence "
+            "and Data Science student. I am interested in Artificial "
+            "Intelligence, Machine Learning, Python programming and "
+            "Data Science. I enjoy learning new technologies and "
+            "developing practical projects. My short-term goal is "
+            "to get placed in a reputed MNC, and my long-term goal "
+            "is to become an AI Engineer."
+        ),
+        height=180
     )
 
 
 # ==========================================
-# 5. SIDEBAR - PROJECT DESCRIPTION
+# 5. PROJECT DETAILS - PRE-FILLED
 # ==========================================
 
-with st.sidebar.expander("🧬 PROJECT DESCRIPTION", expanded=False):
+with st.sidebar.expander(
+    "🧬 PROJECT DESCRIPTION",
+    expanded=False
+):
 
     project_title = st.text_input(
         "Project Title",
-        placeholder="Enter project title"
+        value="AI Interview Assistant"
     )
 
     project_description = st.text_area(
         "Project Description",
-        placeholder="Describe your project and technologies..."
+        value=(
+            "AI Interview Assistant is an intelligent web-based "
+            "application designed to help students prepare for "
+            "technical interviews. Users can enter their profile "
+            "and project details, select a job role and difficulty "
+            "level, and choose an AI model. The application uses "
+            "Google Gemini and Qwen to generate five personalized "
+            "interview questions with answers. Users can also "
+            "download the generated questions for future practice."
+        ),
+        height=220
     )
 
 
@@ -317,7 +325,7 @@ def generate_response(prompt, selected_model):
     Continue until Question 5.
     """
 
-    # GEMINI MODEL
+    # GEMINI
 
     if selected_model == "🫧 Gemini 3.5 Flash-Lite":
 
@@ -345,7 +353,7 @@ def generate_response(prompt, selected_model):
 
         result = response.text
 
-    # QWEN MODEL
+    # QWEN
 
     elif selected_model == "🪐 Qwen3 32B":
 
@@ -384,14 +392,10 @@ def generate_response(prompt, selected_model):
         result = response.choices[0].message.content
 
     else:
-        raise ValueError(
-            "Invalid AI model selected."
-        )
+        raise ValueError("Invalid AI model selected.")
 
     if not result:
-        raise ValueError(
-            "The AI model returned an empty response."
-        )
+        raise ValueError("The AI model returned an empty response.")
 
     return result
 
