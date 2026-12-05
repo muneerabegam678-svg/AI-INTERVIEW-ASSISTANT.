@@ -166,7 +166,7 @@ with st.sidebar.expander("🪞 YOUR PROFILE", expanded=True):
 
     college = st.text_input(
         "College Name",
-        value="SRM Institute of Technology"
+        value="Sethu Institute of Technology"
     )
 
     introduction = st.text_area(
